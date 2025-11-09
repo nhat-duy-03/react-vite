@@ -1,5 +1,3 @@
-// src/components/Button.tsx
-// src/components/Button.tsx
 import type { ButtonHTMLAttributes } from "react";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
