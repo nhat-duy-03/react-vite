@@ -1,63 +1,49 @@
+import { useFetchUsers } from "./hooks/useFetchUsers";
 import { useState } from "react";
-import Button from "./components/common/button";
-import Card from "./components/common/card";
+import { useLocalStorage } from "./hooks/useLocalStorage";
+
+import Button from "./components/Button";
+import UserCard from "./components/UserCard";
+
+import SearchUser from "./components/SearchUser";
 
 function App() {
-  const [count, setCount] = useState(0);
+  const { users, loading, error, refetch } = useFetchUsers();
+  const [search, setSearch] = useLocalStorage("search_query", "");
+  const filteredUsers = users.filter((u) =>
+    u.name.toLowerCase().includes(search.toLowerCase())
+  );
+  if (loading)
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-xl">Loading users...</div>
+      </div>
+    );
+  if (error)
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center">
+        <div className="text-red-600 mb-4">Error: {error}</div>
+        <Button onClick={refetch} variant="primary">
+          Retry
+        </Button>
+      </div>
+    );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-600 to-purple-600 flex flex-col items-center justify-center p-8 space-y-12">
-      <div className="bg-white rounded-3xl shadow-2xl p-12 max-w-2xl w-full">
-        <h1 className="text-6xl font-black text-center mb-8 bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600">
-          Level 1 Complete!
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="max-w-6xl mx-auto px-4">
+        <h1 className="text-4xl font-bold text-center mb-8 text-gray-800">
+          User List from API (Level 2!)
         </h1>
-
-        <p className="text-xl text-gray-700 text-center mb-12">
-          Bạn đã nắm cấu trúc project React + Vite + TS
-        </p>
-
-        <div className="grid grid-cols-1 gap-6 mb-10">
-          <Button onClick={() => setCount((c) => c + 1)}>Count: {count}</Button>
-
-          <Button variant="secondary" onClick={() => setCount(0)}>
-            Reset về 0
-          </Button>
-
-          <Button variant="danger" isLoading={true}>
-            Không click được
-          </Button>
+        <Button onClick={refetch} variant="secondary" className="mb-6">
+          Refresh Users
+        </Button>
+        <SearchUser value={search} onChange={setSearch} />;
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredUsers.map((user) => (
+            <UserCard key={user.id} user={user} />
+          ))}
         </div>
-
-        <div className="text-center text-sm text-gray-500">
-          <p>
-            Component Button nằm trong{" "}
-            <code className="bg-gray-200 px-2 py-1 rounded">
-              src/components/
-            </code>
-          </p>
-          <p className="mt-2">
-            Bạn đã lên <strong className="text-green-600">LEVEL 2</strong>
-          </p>
-        </div>
-      </div>
-
-      {/* Thêm 3 Card dưới */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl">
-        <Card
-          title="Học React"
-          description="Bắt đầu học React từ cơ bản đến nâng cao."
-          icon="🚀"
-        />
-        <Card
-          title="TypeScript"
-          description="Tìm hiểu TypeScript để code an toàn hơn."
-          icon="🛡️"
-        />
-        <Card
-          title="Vite"
-          description="Khám phá Vite – bundler nhanh cho dự án hiện đại."
-          icon="⚡"
-        />
       </div>
     </div>
   );
