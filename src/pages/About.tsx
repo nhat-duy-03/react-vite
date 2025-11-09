@@ -1,7 +1,5 @@
 import Button from "../components/Button";
 import { useNavigate } from "react-router-dom";
-import { useAppContext } from "../contexts/AppContext";
-
 export default function About() {
   const navigate = useNavigate();
 
